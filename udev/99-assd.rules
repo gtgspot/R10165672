@@ -1,0 +1,15 @@
+# udev rule: customise the ASSD device node, matched by USB vendor/product ID
+#
+# Device: USB ID 0781:5583 (vendor 0781 = SanDisk), a USB flash drive.
+#
+# Install:
+#      sudo cp 99-assd.rules /etc/udev/rules.d/
+#      sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# SUBSYSTEM=="block" applies the rule to the disk node and its partitions,
+# not to the raw USB device and interface entries.
+#   MODE    - node permissions (rw for owner and group)
+#   GROUP   - group that may access the device
+#   SYMLINK - stable alias: /dev/assd, plus /dev/assd1, /dev/assd2... for partitions
+#   TAG     - lets the logged-in user access it via systemd-logind
+ACTION=="add|change", SUBSYSTEM=="block", SUBSYSTEMS=="usb", ATTRS{idVendor}=="0781", ATTRS{idProduct}=="5583", MODE="0660", GROUP="disk", SYMLINK+="assd%n", TAG+="uaccess"

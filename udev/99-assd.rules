@@ -1,22 +1,18 @@
-# udev rule: customise the ASSD device node
+# udev rule: customise the ASSD device node, matched by USB vendor/product ID
 #
-# Install:
-#   sudo cp 99-assd.rules /etc/udev/rules.d/
-#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# 1. Plug in the device and find its IDs (4 hex digits each):
+#      lsusb                              -> "ID XXXX:YYYY ..."
+#    or
+#      udevadm info -a -n /dev/<node> | grep -E 'idVendor|idProduct'
+# 2. Replace XXXX (idVendor) and YYYY (idProduct) below. Use lowercase hex.
+# 3. Install:
+#      sudo cp 99-assd.rules /etc/udev/rules.d/
+#      sudo udevadm control --reload-rules && sudo udevadm trigger
 #
-# Check the device's attributes first, then adjust the matches below:
-#   udevadm info -a -n /dev/assd0
-#
-# Matches any kernel node named assd* (assd0, assd1, ...).
+# SUBSYSTEM!="usb" skips the raw USB device and interface entries, so the
+# rule applies to the node the driver creates (tty, block, hidraw, etc.).
 #   MODE    - node permissions (rw for owner and group)
 #   GROUP   - group that may access the device
-#   SYMLINK - stable alias, e.g. /dev/assd/assd0
+#   SYMLINK - stable alias: /dev/assd, plus /dev/assd1, /dev/assd2... for partitions
 #   TAG     - lets the logged-in user access it via systemd-logind
-ACTION=="add|change", KERNEL=="assd[0-9]*", MODE="0660", GROUP="plugdev", SYMLINK+="assd/%k", TAG+="uaccess"
-
-# Optional: match by USB vendor/product ID instead of the kernel name.
-# Replace XXXX/YYYY with the idVendor/idProduct values from udevadm info.
-#ACTION=="add", SUBSYSTEMS=="usb", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="YYYY", MODE="0660", GROUP="plugdev", SYMLINK+="assd"
-
-# Optional: block-storage ASSD (e.g. sdX). Fixed name tied to its serial number.
-#ACTION=="add", SUBSYSTEM=="block", ENV{ID_SERIAL}=="YOUR_SERIAL", SYMLINK+="assd%n", MODE="0660", GROUP="disk"
+ACTION=="add|change", SUBSYSTEM!="usb", SUBSYSTEMS=="usb", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="YYYY", MODE="0660", GROUP="plugdev", SYMLINK+="assd%n", TAG+="uaccess"

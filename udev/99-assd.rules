@@ -12,4 +12,4 @@
 #   GROUP   - group that may access the device
 #   SYMLINK - stable alias: /dev/assd, plus /dev/assd1, /dev/assd2... for partitions
 #   TAG     - lets the logged-in user access it via systemd-logind
-ACTION=="add|change", SUBSYSTEM=="block", SUBSYSTEMS=="usb", ATTRS{idVendor}=="0781", ATTRS{idProduct}=="5583", MODE="0660", GROUP="plugdev", SYMLINK+="assd%n", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="block", SUBSYSTEMS=="usb", ATTRS{idVendor}=="0781", ATTRS{idProduct}=="5583", MODE="0660", GROUP="disk", SYMLINK+="assd%n", TAG+="uaccess"
